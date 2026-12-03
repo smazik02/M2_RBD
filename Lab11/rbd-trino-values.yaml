@@ -1,0 +1,34 @@
+server:
+  workers: 2
+service:
+  type: LoadBalancer
+  port: 5435
+coordinator:
+  jvm:
+    maxHeapSize: "2G"
+worker:
+  jvm:
+    maxHeapSize: "2G"
+catalogs:
+  tpch: |
+    connector.name=tpch
+    tpch.splits-per-node=4
+  pgsql-rbd1: |
+    connector.name=postgresql
+    connection-url=jdbc:postgresql://pgsql-rbd1-lb:5432/postgres
+    connection-user=postgres
+    connection-password=rbd1
+  pgsql-rbd2: |
+    connector.name=postgresql
+    connection-url=jdbc:postgresql://pgsql-rbd2-lb:5433/postgres
+    connection-user=postgres
+    connection-password=rbd2
+  mysql-rbd1: |
+    connector.name=mysql
+    connection-url=jdbc:mysql://mysql-rbd1-lb:3306
+    connection-user=root
+    connection-password=rbd1
+  memory: |
+    connector.name=memory
+additionalConfigProperties:
+  - retry-policy=QUERY

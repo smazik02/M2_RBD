@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: mysql-rbd1
+spec:
+  serviceName: mysql-rbd1-service
+  selector:
+    matchLabels:
+      app: mysql-rbd1
+  replicas: 1
+  template:
+    metadata:
+      labels:
+        app: mysql-rbd1
+    spec:
+      containers:
+        - name: mysql-rbd1
+          image: mysql:8.4.7
+          volumeMounts:
+            - name: mysql-rbd1-disk
+              mountPath: /var/lib/mysql
+          env:
+            - name: MYSQL_ROOT_PASSWORD
+              value: rbd1
+            - name: MYSQL_DATABASE
+              value: rbd
+  volumeClaimTemplates:
+    - metadata:
+        name: mysql-rbd1-disk
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 1Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mysql-rbd1-lb
+spec:
+  type: LoadBalancer
+  ports:
+  - port: 3306
+    targetPort: 3306
+  selector:
+    app: mysql-rbd1
